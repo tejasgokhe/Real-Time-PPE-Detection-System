@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPE Compliance Dashboard</title>
+    <!-- Load Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark text-white">
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-secondary mb-4 shadow">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#">🛡️ Secure PPE Compliance Monitor</a>
+            <span class="badge bg-success">System Online (YOLO Object Detection)</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Enterprise KPI Metrics Row by Tejas P. Gokhe -->
+        <div class="row g-3 mb-4 mx-1 mt-2">
+            <div class="col-md-3">
+                <div class="card bg-dark text-white border-secondary p-3 shadow-sm h-100">
+                    <small class="text-secondary text-uppercase fw-bold">Workers Onsite (Active)</small>
+                    <h2 class="text-info m-0" id="kpi-workers">0</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-dark text-white border-secondary p-3 shadow-sm h-100">
+                    <small class="text-secondary text-uppercase fw-bold">Compliance Percentage</small>
+                    <h2 class="text-success m-0" id="kpi-compliance">100%</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-dark text-white border-secondary p-3 shadow-sm h-100">
+                    <small class="text-secondary text-uppercase fw-bold">Today's Violation Counts</small>
+                    <h2 class="text-danger m-0" id="kpi-today">0</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-dark text-white border-secondary p-3 shadow-sm h-100">
+                    <small class="text-secondary text-uppercase fw-bold">Encryption Latency Status</small>
+                    <h2 class="text-warning m-0" id="kpi-latency">--</h2>
+                </div>
+            </div>
+        </div>
+        <!-- Interactive Tabs -->
+        <ul class="nav nav-tabs border-secondary" id="dashboardTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-white border-secondary" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload" type="button" role="tab">📁 Upload Media</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-white border-secondary" id="analytics-tab" data-bs-toggle="tab" data-bs-target="#analytics" type="button" role="tab">📊 Analytics</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-white border-secondary" id="logs-tab" data-bs-toggle="tab" data-bs-target="#logs" type="button" role="tab">🗄️ MongoDB Audit Logs</button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content mt-4" id="dashboardTabsContent">
+            
+            <!-- Tab 1: Live Video Feed & Ticker -->
+            <div class="tab-pane fade show active" id="live" role="tabpanel">
+                <div class="row mx-1">
+                    <!-- LEFT SIDE: Stream + Controls (8 Cols) -->
+                    <div class="col-lg-8 mb-4">
+                        <div class="card bg-dark border-secondary p-2 shadow-lg text-center">
+                            <img src="{{ url_for('video_feed') }}" class="img-fluid rounded border border-secondary bg-black" style="max-height: 480px; object-fit: contain;" alt="Live Camera Feed">
+                        </div>
+                        
+                        <!-- Active Systems Control Panel -->
+                        <div class="card bg-dark border-secondary p-3 shadow-lg mt-3 text-white">
+                            <h5 class="text-info mb-3">🛠️ Active Systems Control</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="conf-slider" class="form-label d-flex justify-content-between">
+                                        <span>AI Confidence Threshold:</span> <b id="conf-val" class="text-warning">40%</b>
+                                    </label>
+                                    <input type="range" class="form-range" id="conf-slider" min="0.10" max="0.90" step="0.05" value="0.40">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="cooldown-slider" class="form-label d-flex justify-content-between">
+                                        <span>Alert Cooldown:</span> <b id="cooldown-val" class="text-warning">5s</b>
+                                    </label>
+                                    <input type="range" class="form-range" id="cooldown-slider" min="1" max="60" step="1" value="5">
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-4 mt-2 border-top border-secondary pt-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input bg-success border-success" type="checkbox" id="email-toggle" checked>
+                                    <label class="form-check-label" for="email-toggle">📧 Automated Email Notifications</label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input bg-danger border-danger" type="checkbox" id="siren-toggle">
+                                    <label class="form-check-label" for="siren-toggle">🚨 Site Alert Siren (Output Hook)</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- RIGHT SIDE: Dynamic Ticker Alert Stream (4 Cols) -->
+                    <div class="col-lg-4 mb-4">
+                        <div class="card bg-dark border-secondary p-3 shadow-lg h-100 text-white d-flex flex-column" style="max-height: 650px;">
+                            <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-3">
+                                <h5 class="m-0 text-danger" style="animation: pulse 2s infinite;">🔥 Live Incidents</h5>
+                                <span class="badge bg-danger rounded-pill">Ticker</span>
+                            </div>
+                            <!-- Scrollable alerts area -->
+                            <div class="overflow-auto flex-grow-1" id="ticker-alert-container" style="scrollbar-width: thin;">
+                                <!-- Alerts will spawn here automatically -->
+                                <p class="text-center text-muted py-5">Loading live feeds...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                    <!-- Confidence Threshold Slider -->
+                    <div class="col-md-6 mb-3">
+                        <label for="conf-slider" class="form-label d-flex justify-content-between">
+                            <span>AI Confidence Threshold:</span> <b id="conf-val" class="text-warning">40%</b>
+                        </label>
+                        <input type="range" class="form-range" id="conf-slider" min="0.10" max="0.90" step="0.05" value="0.40">
+                    </div>
+        
+                    <!-- Cooldown Slider -->
+                    <div class="col-md-6 mb-3">
+                        <label for="cooldown-slider" class="form-label d-flex justify-content-between">
+                            <span>Alert Cooldown:</span> <b id="cooldown-val" class="text-warning">5s</b>
+                        </label>
+                        <input type="range" class="form-range" id="cooldown-slider" min="1" max="60" step="1" value="5">
+                    </div>
+                </div>
+    
+                <!-- Email and Siren Toggles -->
+                <div class="d-flex flex-wrap gap-4 mt-2 border-top border-secondary pt-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input bg-success border-success" type="checkbox" id="email-toggle" checked>
+                        <label class="form-check-label" for="email-toggle">📧 Automated Email Notifications</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input bg-danger border-danger" type="checkbox" id="siren-toggle">
+                        <label class="form-check-label" for="siren-toggle">🚨 Site Alert Siren (Output Hook)</label>
+                    </div>
+                </div>
+            </div>
+            <!-- Tab 3: Manual Media Upload -->
+             <div class="tab-pane fade text-center" id="upload" role="tabpanel">
+                <div class="card bg-secondary p-5 shadow-lg border-0 mx-auto" style="max-width: 600px;">
+                    <h4 class="mb-3">Manual Image Analysis</h4>
+                    <p class="text-light">Upload a saved image of a work site to instantly check for PPE compliance.</p>
+        
+                    <!-- The Upload Form -->
+                    <form action="/upload" method="POST" enctype="multipart/form-data" target="_blank">
+                        <input class="form-control mb-4" type="file" name="file" accept=".jpg, .jpeg, .png" required>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">🔍 Run YOLO Analysis</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Tab 4: Visual Analytics -->
+            <div class="tab-pane fade" id="analytics" role="tabpanel">
+                <div class="card bg-secondary p-4 shadow-lg border-0 mx-auto" style="max-width: 800px;">
+                    <h4 class="text-white mb-3 text-center">Violation Analytics</h4>
+        
+                    <!-- White background box for the chart -->
+                    <div style="background-color: white; padding: 20px; border-radius: 10px;">
+                        <canvas id="violationChart"></canvas>
+                    </div>
+        
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="text-white m-0">Live Audit Logs</h4>
+                <a href="/download_report" class="btn btn-success shadow-sm">
+                    📥 Download CSV Report
+                </a>
+            </div>
+            <!-- Tab 2: Database Audit Logs -->
+            <div class="tab-pane fade" id="logs" role="tabpanel">
+                <div class="table-responsive shadow-lg">
+                    <table class="table table-dark table-hover table-striped align-middle border-secondary">
+                        <thead class="table-secondary text-dark">
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Camera ID</th>
+                                <th>Violation Type</th>
+                                <th>Encrypted Filepath</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logTableBody">
+                            <!-- JavaScript will automatically populate this from MongoDB -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Load Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Real-time Database Fetch Logic -->
+    <script>
+        function fetchLogs() {
+            fetch('/api/violations')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.getElementById('logTableBody');
+                    tbody.innerHTML = ''; // Clear old data
+                    
+                    data.forEach(log => {
+                        // Extract the MongoDB ObjectId string safely
+                        const logId = log._id.$oid;
+                        
+                        // Create a new row for each MongoDB document
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${log.timestamp}</td>
+                                <td>${log.camera_id}</td>
+                                <td><span class="badge bg-danger">${log.violation_type}</span></td>
+                                <td><code class="text-warning">${log.encrypted_image_path}</code></td>
+                                <td>
+                                    <!-- This button opens the decrypted image in a new secure tab -->
+                                    <a href="/decrypt/${logId}" target="_blank" class="btn btn-sm btn-outline-info">
+                                        🔓 Decrypt Image
+                                    </a>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                })
+                .catch(error => console.error("Error fetching logs:", error));
+        }
+
+        // Fetch logs immediately, then refresh every 5 seconds
+        fetchLogs();
+        setInterval(fetchLogs, 5000);
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+    let myChart = null; // Store the chart instance
+
+    // When the Analytics tab is clicked, fetch data and draw the chart
+    document.getElementById('analytics-tab').addEventListener('click', function() {
+        fetch('/api/analytics')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('violationChart').getContext('2d');
+                
+                // Destroy old chart if it exists to prevent overlapping glitches
+                if (myChart != null) {
+                    myChart.destroy();
+                }
+                
+                // Create a new Bar Chart
+                myChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Total Violations Detected',
+                            data: data.counts,
+                            backgroundColor: 'rgba(220, 53, 69, 0.8)', // Bootstrap danger red
+                            borderColor: 'rgba(220, 53, 69, 1)',
+                            borderWidth: 1,
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: { 
+                                beginAtZero: true, 
+                                ticks: { stepSize: 1 } // Whole numbers only
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => console.error("Error loading analytics:", error));
+    });
+</script>
+
+<script>
+    // 1. Hook into the HTML elements
+    const confSlider = document.getElementById('conf-slider');
+    const confVal = document.getElementById('conf-val');
+    const cooldownSlider = document.getElementById('cooldown-slider');
+    const cooldownVal = document.getElementById('cooldown-val');
+    const emailToggle = document.getElementById('email-toggle');
+    const sirenToggle = document.getElementById('siren-toggle');
+
+    // 2. Fetch the current settings from Python when the page loads
+    function loadServerSettings() {
+        fetch('/api/settings')
+            .then(res => res.json())
+            .then(data => {
+                confSlider.value = data.CONFIDENCE_THRESHOLD;
+                confVal.innerText = Math.round(data.CONFIDENCE_THRESHOLD * 100) + '%';
+                cooldownSlider.value = data.COOLDOWN_SECONDS;
+                cooldownVal.innerText = data.COOLDOWN_SECONDS + 's';
+                emailToggle.checked = data.EMAIL_ALERTS_ENABLED;
+                sirenToggle.checked = data.SIREN_ALERT_ENABLED;
+            });
+    }
+
+    // 3. Send new settings to Python whenever a supervisor changes a slider/switch
+    function saveSettingsToServer() {
+        const payload = {
+            confidence: parseFloat(confSlider.value),
+            cooldown: parseFloat(cooldownSlider.value),
+            email: emailToggle.checked,
+            siren: sirenToggle.checked
+        };
+        fetch('/api/settings', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+        }).catch(err => console.error("Could not save settings:", err));
+    }
+
+    // 4. Update the text on the screen instantly while dragging sliders
+    confSlider.addEventListener('input', () => {
+        confVal.innerText = Math.round(confSlider.value * 100) + '%';
+        saveSettingsToServer();
+    });
+    cooldownSlider.addEventListener('input', () => {
+        cooldownVal.innerText = cooldownSlider.value + 's';
+        saveSettingsToServer();
+    });
+    
+    // 5. Save settings when toggles are clicked
+    emailToggle.addEventListener('change', saveSettingsToServer);
+    sirenToggle.addEventListener('change', saveSettingsToServer);
+    
+    // Unlocks and unblurs the encrypted image directly inside the dashboard ticker
+    function decryptInline(logId, btnElement) {
+        // Change button state to loading
+        btnElement.innerHTML = '⏳ Decrypting...';
+        btnElement.classList.replace('btn-warning', 'btn-success');
+        
+        // Hide the AES-256 Lock Overlay
+        document.getElementById('overlay-' + logId).style.display = 'none';
+        
+        // Fetch the decrypted image from Python and remove the blur effect
+        const imgElement = document.getElementById('img-' + logId);
+        imgElement.src = '/decrypt/' + logId;
+        imgElement.style.filter = 'blur(0px)'; // Animate into focus
+        
+        btnElement.innerHTML = '✅ Decrypted';
+        btnElement.disabled = true;
+    }
+
+    // Dynamic Live Events Feed and KPI metrics updates
+    function refreshKPIsAndTicker() {
+        // 1. Update the 4 KPI Cards at the top
+        fetch('/api/kpis')
+            .then(res => res.json())
+            .then(data => {
+                if(data.error) return;
+                document.getElementById('kpi-workers').innerText = data.active_workers;
+                document.getElementById('kpi-compliance').innerText = data.compliance_percentage;
+                document.getElementById('kpi-today').innerText = data.today_violations;
+                document.getElementById('kpi-latency').innerText = data.encryption_latency;
+            })
+            .catch(err => console.error("KPI error:", err));
+
+        // 2. Update the Right-Side Live Incident Ticker (Secure Blurred Previews)
+        fetch('/api/violations')
+            .then(res => res.json())
+            .then(data => {
+                const container = document.getElementById('ticker-alert-container');
+                
+                if(!data || data.length === 0) {
+                    container.innerHTML = `<p class="text-center text-success py-5">No violations detected. System Safe!</p>`;
+                    return;
+                }
+                
+                // Only redraw if the number of logs has changed to prevent flickering
+                if (container.children.length === data.length) return;
+
+                container.innerHTML = ""; // Clear old alerts
+                
+                // Draw new visual alerts with blurred lock screens
+                data.forEach((log) => {
+                    const logId = log._id.$oid;
+                    
+                    // Extract just the time (e.g., HH:MM:SS) from the timestamp
+                    const logTime = log.timestamp.split(' ')[1] || log.timestamp;
+
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = "p-3 mb-3 bg-dark rounded border border-secondary shadow-lg";
+                    alertDiv.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-danger fw-bold" style="font-size: 0.85rem;">🚨 ${log.violation_type}</span>
+                            <span class="badge bg-secondary text-light">${logTime}</span>
+                        </div>
+                        
+                        <!-- Secure Image Preview Container -->
+                        <div class="position-relative bg-black rounded mb-3 overflow-hidden border border-secondary" style="height: 140px; display: flex; align-items: center; justify-content: center;">
+                            <!-- Encrypted Placeholder Overlay -->
+                            <div id="overlay-${logId}" class="position-absolute w-100 h-100 d-flex flex-column align-items-center justify-content-center" style="background: rgba(0,0,0,0.7); z-index: 10;">
+                                <span style="font-size: 2rem;">🔒</span>
+                                <span class="text-warning small fw-bold tracking-widest mt-1">AES-256 ENCRYPTED</span>
+                            </div>
+                            <!-- The actual image (starts blurred, reveals on click) -->
+                            <img id="img-${logId}" src="/static/placeholder.jpg" class="img-fluid" style="filter: blur(15px); object-fit: cover; width: 100%; height: 100%; transition: filter 0.8s ease-in-out;">
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small fw-bold">CAM: ${log.camera_id}</span>
+                            <button onclick="decryptInline('${logId}', this)" class="btn btn-warning btn-sm fw-bold shadow">
+                                🔓 Decrypt View
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(alertDiv);
+                });
+            })
+            .catch(err => console.error("Ticker error:", err));
+    }
+
+    // Run the load function when the page starts, and refresh stats every 3 seconds
+    document.addEventListener("DOMContentLoaded", () => {
+        loadServerSettings();
+        refreshKPIsAndTicker();
+        setInterval(refreshKPIsAndTicker, 3000);
+    });
+</script>
+
+</body>
+</html>
